@@ -1,0 +1,84 @@
+Starting project at /app
+React Compiler enabled
+Starting Metro Bundler
+Waiting on http://localhost:8081
+Logs for your project will appear below.
+Web node_modules/expo-router/entry.js ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Web node_modules/expo-router/entry.js ▓▓▓▓░░░░░░░░░░░░ 25.0% ( 38/139)
+λ node_modules/expo-router/node/render.js ▓▓░░░░░░░░░░░░░░ 16.4% (122/307)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓░░░░░░░░ 50.6% (197/310)
+λ node_modules/expo-router/node/render.js ▓▓▓▓▓▓▓▓░░░░░░░░ 50.0% (360/509)
+| Warning: Unknown at rule: @tailwind (global.css:1:10):
+| > 1 | @tailwind base;
+|     |          ^
+|   2 | @tailwind components;
+|   3 | @tailwind utilities;
+|   4 |
+| Warning: Unknown at rule: @tailwind (global.css:2:10):
+|   1 | @tailwind base;
+| > 2 | @tailwind components;
+|     |          ^
+|   3 | @tailwind utilities;
+|   4 |
+| Warning: Unknown at rule: @tailwind (global.css:3:10):
+|   1 | @tailwind base;
+|   2 | @tailwind components;
+| > 3 | @tailwind utilities;
+|     |          ^
+|   4 |
+| (node:7312) DeprecationWarning: Passing lineNumber and colNumber is deprecated to @babel/code-frame. Please use `codeFrameColumns`.
+| (Use `node --trace-deprecation ...` to show where the warning was created)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓░░░░░░░░ 50.6% (291/441)
+λ node_modules/expo-router/node/render.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 59.2% (510/663)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓░░░░░░░░ 50.6% (337/509)
+λ node_modules/expo-router/node/render.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 62.6% (601/781)
+| Warning: Unknown at rule: @tailwind (global.css:1:10):
+| > 1 | @tailwind base;
+|     |          ^
+|   2 | @tailwind components;
+|   3 | @tailwind utilities;
+|   4 |
+| Warning: Unknown at rule: @tailwind (global.css:2:10):
+|   1 | @tailwind base;
+| > 2 | @tailwind components;
+|     |          ^
+|   3 | @tailwind utilities;
+|   4 |
+| Warning: Unknown at rule: @tailwind (global.css:3:10):
+|   1 | @tailwind base;
+|   2 | @tailwind components;
+| > 3 | @tailwind utilities;
+|     |          ^
+|   4 |
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓░░░░░░░░ 54.2% (510/707)
+λ node_modules/expo-router/node/render.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 72.6% (750/880)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 64.3% (688/868)
+λ node_modules/expo-router/node/render.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 88.9% (928/984)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 90.2% ( 998/1051)
+λ node_modules/expo-router/node/render.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 92.5% (1075/1118)
+λ Bundled 26878ms node_modules/expo-router/node/render.js (1212 modules)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 98.4% (1259/1271)
+Web Bundled 28368ms node_modules/expo-router/entry.js (1279 modules)
+| Warning: Unknown at rule: @tailwind (global.css:1:10):
+| > 1 | @tailwind base;
+|     |          ^
+|   2 | @tailwind components;
+|   3 | @tailwind utilities;
+|   4 |
+| Warning: Unknown at rule: @tailwind (global.css:2:10):
+|   1 | @tailwind base;
+| > 2 | @tailwind components;
+|     |          ^
+|   3 | @tailwind utilities;
+|   4 |
+| Warning: Unknown at rule: @tailwind (global.css:3:10):
+|   1 | @tailwind base;
+|   2 | @tailwind components;
+| > 3 | @tailwind utilities;
+|     |          ^
+|   4 |
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓░░░░░░░░░░ 39.9% (370/588)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 68.1% (773/937)
+Web node_modules/expo-router/entry.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.2% (1234/1265)
+Web Bundled 10701ms node_modules/expo-router/entry.js (1281 modules)
+ LOG  [web] Logs will appear in the browser console
