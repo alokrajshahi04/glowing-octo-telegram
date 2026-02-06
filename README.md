@@ -16,6 +16,26 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
+## Appwrite setup
+
+This app now supports Appwrite authentication and a synced workout log feed. Configure the following environment variables (for example, in an `.env` file or your Expo config):
+
+```
+EXPO_PUBLIC_APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+EXPO_PUBLIC_APPWRITE_PROJECT_ID=your-project-id
+EXPO_PUBLIC_APPWRITE_DATABASE_ID=your-database-id
+EXPO_PUBLIC_APPWRITE_WORKOUT_COLLECTION_ID=your-workout-collection-id
+```
+
+Create a database collection with these fields:
+
+- `userId` (string, indexed)
+- `title` (string)
+- `duration` (integer)
+- `intensity` (string)
+
+The app will read the latest five documents for the signed-in user and can create quick logs from the dashboard.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)

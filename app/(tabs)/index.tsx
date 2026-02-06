@@ -1,14 +1,59 @@
-import React from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
-import { Link, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ScrollView, Pressable, ActivityIndicator } from 'react-native';
+import { Link } from 'expo-router';
 import { CRTOverlay } from '@/components/CRTOverlay';
 import { GlitchText } from '@/components/GlitchText';
 import { ProgressBar } from '@/components/ProgressBar';
 import { NeonCard } from '@/components/NeonCard';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '@/hooks/useAuth';
+import { createWorkoutLog, isAppwriteConfigured, listWorkoutLogs, WorkoutLog } from '@/utils/appwrite';
 
 export default function Dashboard() {
+  const { user } = useAuth();
+  const [logs, setLogs] = useState<WorkoutLog[]>([]);
+  const [logsLoading, setLogsLoading] = useState(false);
+  const [logsError, setLogsError] = useState<string | null>(null);
+  const [logging, setLogging] = useState(false);
+
+  const fetchLogs = async () => {
+    if (!user || !isAppwriteConfigured) return;
+    setLogsLoading(true);
+    setLogsError(null);
+    try {
+      const response = await listWorkoutLogs(user.$id);
+      setLogs(response.documents);
+    } catch (err) {
+      setLogsError(err instanceof Error ? err.message : 'Unable to sync logs.');
+    } finally {
+      setLogsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLogs();
+  }, [user]);
+
+  const handleQuickLog = async () => {
+    if (!user) return;
+    setLogging(true);
+    setLogsError(null);
+    try {
+      await createWorkoutLog({
+        userId: user.$id,
+        title: 'Quick Surge',
+        duration: 30,
+        intensity: 'MODERATE',
+      });
+      await fetchLogs();
+    } catch (err) {
+      setLogsError(err instanceof Error ? err.message : 'Unable to log workout.');
+    } finally {
+      setLogging(false);
+    }
+  };
+
   return (
     <View className="flex-1 bg-background-dark">
       <CRTOverlay />
@@ -86,6 +131,73 @@ export default function Dashboard() {
                  <MaterialIcons name="check-circle" color="#59f20d" size={14} />
               </View>
            </NeonCard>
+        </View>
+
+        {/* Quick Actions */}
+        <View className="px-6 mt-8 gap-4">
+          <View className="flex-row justify-between items-center border-b border-white/10 pb-2">
+            <Text className="text-primary text-sm font-black tracking-[0.2em] uppercase">QUICK_ACTIONS</Text>
+            <Text className="text-[10px] text-white/40 font-mono">SYNC_READY</Text>
+          </View>
+          <View className="flex-row gap-4">
+            <Pressable
+              onPress={handleQuickLog}
+              disabled={!isAppwriteConfigured || logging}
+              className="flex-1 bg-primary/20 border border-primary/40 rounded-xl p-4 items-center justify-center active:bg-primary/30">
+              <MaterialIcons name="add-circle-outline" color="#59f20d" size={24} />
+              <Text className="text-primary text-xs font-bold mt-2">LOG SESSION</Text>
+              <Text className="text-white/40 text-[10px] text-center mt-1">
+                {logging ? 'Logging...' : 'Instant 30-min boost'}
+              </Text>
+            </Pressable>
+            <Link href="/summary" asChild>
+              <Pressable className="flex-1 bg-white/5 border border-white/10 rounded-xl p-4 items-center justify-center active:bg-white/10">
+                <MaterialIcons name="insights" color="#59f20d" size={24} />
+                <Text className="text-white text-xs font-bold mt-2">VIEW INSIGHTS</Text>
+                <Text className="text-white/40 text-[10px] text-center mt-1">See weekly trends</Text>
+              </Pressable>
+            </Link>
+          </View>
+          {!isAppwriteConfigured ? (
+            <Text className="text-acid-pink text-[10px] font-mono">
+              Configure Appwrite to enable synced actions.
+            </Text>
+          ) : null}
+        </View>
+
+        {/* Synced Logs */}
+        <View className="px-6 mt-8">
+          <Text className="text-white text-lg font-bold tracking-tighter pb-4 uppercase italic">SYNCED_SESSIONS</Text>
+          <View className="bg-white/5 border border-white/10 rounded-2xl p-4">
+            {!isAppwriteConfigured ? (
+              <Text className="text-white/40 text-xs font-mono">Awaiting Appwrite configuration.</Text>
+            ) : logsLoading ? (
+              <View className="items-center justify-center py-6">
+                <ActivityIndicator color="#59f20d" />
+                <Text className="text-primary text-[10px] font-mono mt-2">SYNCING_LOGS...</Text>
+              </View>
+            ) : logs.length === 0 ? (
+              <Text className="text-white/40 text-xs font-mono">No synced sessions yet. Log your first run.</Text>
+            ) : (
+              <View className="gap-3">
+                {logs.map((log) => (
+                  <View key={log.$id} className="flex-row items-center justify-between border-b border-white/10 pb-3">
+                    <View>
+                      <Text className="text-white text-sm font-bold">{log.title}</Text>
+                      <Text className="text-white/40 text-[10px] font-mono uppercase">{log.intensity}</Text>
+                    </View>
+                    <View className="items-end">
+                      <Text className="text-primary text-sm font-bold">{log.duration} MIN</Text>
+                      <Text className="text-white/40 text-[10px] font-mono">SYNCED</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+            {logsError ? (
+              <Text className="text-acid-pink text-[10px] font-mono mt-3">{logsError}</Text>
+            ) : null}
+          </View>
         </View>
 
         {/* Recent Logs */}

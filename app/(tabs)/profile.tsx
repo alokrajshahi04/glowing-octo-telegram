@@ -4,10 +4,13 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { CRTOverlay } from '@/components/CRTOverlay';
 import { NeonCard } from '@/components/NeonCard';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAuth } from '@/hooks/useAuth';
 
 const PROFILE_IMG = "https://lh3.googleusercontent.com/aida-public/AB6AXuBfuwJSVFpKK44xLUaGOmOBMynwA-kxrR1sZzEZQWizA1vM3atfktpGxG1kOoH3gRKmGGvdBvV3ceQg-3c5I1ODJrnot9CxZtNZT4EtBzDZ2lce_7vVgU895-TMkCG_2tMhHtQ2y2oQC8cOaGwf9-WmPUTF_EmwcfjgEH9s1dCnzwpzEmt7ErX6wWtQnkMxxetIK4AZeOL4PrQ04TUABdUPvTWy67_U1z3EPtoANCQZX8Uk3iF0BDRC8ELTtISuBVA4PcS8RlkidQ";
 
 export default function Profile() {
+  const { user, signOut, loading } = useAuth();
+
   return (
     <View className="flex-1 bg-background-dark">
       <CRTOverlay />
@@ -27,6 +30,30 @@ export default function Profile() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+         {/* Account Snapshot */}
+         <View className="px-6 mt-4">
+            <NeonCard className="gap-4">
+               <View className="flex-row justify-between items-center">
+                  <View>
+                     <Text className="text-primary text-[10px] font-mono tracking-[0.3em] uppercase">Auth Node</Text>
+                     <Text className="text-white text-lg font-black tracking-tight">{user?.name || 'Operator'}</Text>
+                     <Text className="text-white/50 text-[10px] font-mono uppercase">{user?.email || 'offline@local'}</Text>
+                  </View>
+                  <View className="items-end">
+                     <Text className="text-primary text-xs font-bold">{user ? 'SYNCED' : 'OFFLINE'}</Text>
+                     <Text className="text-white/40 text-[10px] font-mono">SESSION STATUS</Text>
+                  </View>
+               </View>
+               <Pressable
+                  onPress={signOut}
+                  disabled={loading}
+                  className="self-start bg-acid-pink/20 border border-acid-pink/40 px-4 py-2 rounded-full active:bg-acid-pink/30">
+                  <Text className="text-acid-pink text-[10px] font-bold tracking-widest uppercase">
+                     {loading ? 'SIGNING OUT...' : 'SIGN OUT'}
+                  </Text>
+               </Pressable>
+            </NeonCard>
+         </View>
          {/* Avatar Section */}
          <View className="p-6 mt-4 items-center">
             <View className="relative">

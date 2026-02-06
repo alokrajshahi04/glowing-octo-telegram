@@ -19,6 +19,8 @@ import {
 } from '@expo-google-fonts/ibm-plex-mono';
 import { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
+import { AuthProvider } from '@/hooks/useAuth';
+import { AuthGate } from '@/components/AuthGate';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -48,12 +50,17 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={DarkTheme}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0a0a0a' } }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="workout/index" options={{ headerShown: false }} />
-        <Stack.Screen name="summary/index" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
+      <AuthProvider>
+        <AuthGate>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0a0a0a' } }}>
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="workout/index" options={{ headerShown: false }} />
+            <Stack.Screen name="summary/index" options={{ headerShown: false }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          </Stack>
+        </AuthGate>
+      </AuthProvider>
       <StatusBar style="light" />
     </ThemeProvider>
   );
