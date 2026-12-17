@@ -1,14 +1,26 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import { Link, useRouter } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
+import { clearHistory, recent, clock, workouts, type Log } from '@/utils/history';
 import { CRTOverlay } from '@/components/CRTOverlay';
 import { GlitchText } from '@/components/GlitchText';
-import { ProgressBar } from '@/components/ProgressBar';
+
 import { NeonCard } from '@/components/NeonCard';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Dashboard() {
+  const [logs, setLogs] = React.useState<Log[]>([]);
+  const [error, setError] = React.useState(false);
+  const [confirm, setConfirm] = React.useState(false);
+  useFocusEffect(React.useCallback(() => {
+    let active = true;
+    setConfirm(false);
+    recent().then(data => {
+      if (active) { setLogs(data); setError(false); }
+    }).catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, []));
   return (
     <View className="flex-1 bg-background-dark">
       <CRTOverlay />
@@ -22,13 +34,13 @@ export default function Dashboard() {
                </View>
             </View>
             <View>
-              <Text className="text-[10px] text-primary font-bold tracking-widest uppercase opacity-70">Status: Optimized</Text>
-              <GlitchText text="WELCOME_BACK_V.04" size="text-lg" />
+              <Text className="text-[10px] text-primary font-bold tracking-widest uppercase opacity-70">ON THIS DEVICE</Text>
+              <GlitchText text="CYBERFIT" size="text-lg" />
             </View>
          </View>
-         <Pressable className="h-10 w-10 rounded-full bg-white/5 border border-white/10 items-center justify-center active:bg-white/10">
-            <MaterialIcons name="notifications" color="#59f20d" size={20} />
-         </Pressable>
+         <Link href="/library" accessibilityLabel="Workout library" className="p-2">
+            <MaterialIcons name="fitness-center" color="#59f20d" size={20} />
+         </Link>
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
@@ -39,7 +51,7 @@ export default function Dashboard() {
            <View className="absolute bottom-20 right-5 h-16 w-16 border border-acid-pink rounded-lg rotate-45 opacity-20" />
 
            <Link href="/workout" asChild>
-              <Pressable className="active:scale-105 transition-transform">
+              <Pressable accessibilityLabel="Start workout" className="active:scale-105 transition-transform">
                 <View className="h-72 w-72 rounded-full border-[6px] border-white/20 items-center justify-center bg-white/10 overflow-hidden relative shadow-[0_0_40px_rgba(89,242,13,0.3)]">
                    <LinearGradient
                       colors={['#e0e0e0', '#ffffff', '#7a7a7a', '#ffffff', '#4a4a4a']}
@@ -56,57 +68,24 @@ export default function Dashboard() {
            </Link>
         </View>
 
-        {/* Goals */}
-        <View className="px-6 gap-6">
-           <View className="flex-row justify-between items-end border-b border-white/10 pb-2">
-              <Text className="text-primary text-sm font-black tracking-[0.2em] uppercase">SYSTEM_GOALS_V0.1</Text>
-              <Text className="text-[10px] text-white/40 font-mono">ENCRYPTED_88%</Text>
-           </View>
-
-           <NeonCard>
-              <View className="flex-row justify-between items-baseline mb-3">
-                 <Text className="text-acid-pink text-xs font-black tracking-widest uppercase">CALORIE_BURN</Text>
-                 <Text className="text-white text-sm font-mono">750 <Text className="text-white/40">/ 1000</Text></Text>
-              </View>
-              <ProgressBar progress={0.75} color="bg-acid-pink" />
-              <View className="flex-row justify-between items-center mt-3">
-                 <Text className="text-acid-pink/60 text-[10px] uppercase italic font-bold">Phase: Hyper-Drive</Text>
-                 <MaterialIcons name="trending-up" color="#ff00e5" size={14} />
-              </View>
-           </NeonCard>
-
-           <NeonCard>
-              <View className="flex-row justify-between items-baseline mb-3">
-                 <Text className="text-primary text-xs font-black tracking-widest uppercase">MOVE_LIMIT</Text>
-                 <Text className="text-white text-sm font-mono">12,400 <Text className="text-white/40">/ 15k</Text></Text>
-              </View>
-              <ProgressBar progress={0.82} color="bg-primary" />
-              <View className="flex-row justify-between items-center mt-3">
-                 <Text className="text-primary/60 text-[10px] uppercase italic font-bold">Status: Optimal_Flow</Text>
-                 <MaterialIcons name="check-circle" color="#59f20d" size={14} />
-              </View>
-           </NeonCard>
-        </View>
-
-        {/* Recent Logs */}
-        <View className="px-6 mt-8">
-           <Text className="text-white text-lg font-bold tracking-tighter pb-4 uppercase italic">RECENT_LOGS</Text>
-           <View className="flex-row gap-4">
-              <View className="flex-1 bg-white/5 border border-white/10 p-4 rounded-xl">
-                 <View className="h-10 w-10 bg-primary/20 rounded-lg items-center justify-center mb-3">
-                    <MaterialIcons name="fitness-center" color="#59f20d" size={24} />
-                 </View>
-                 <Text className="text-xs text-white/60 mb-1 font-bold">STRENGTH</Text>
-                 <Text className="text-lg font-bold text-white">45:00 <Text className="text-[10px] opacity-50 font-normal">MIN</Text></Text>
-              </View>
-              <View className="flex-1 bg-white/5 border border-white/10 p-4 rounded-xl">
-                 <View className="h-10 w-10 bg-acid-pink/20 rounded-lg items-center justify-center mb-3">
-                    <MaterialIcons name="speed" color="#ff00e5" size={24} />
-                 </View>
-                 <Text className="text-xs text-white/60 mb-1 font-bold">ENDURANCE</Text>
-                 <Text className="text-lg font-bold text-white">12.4 <Text className="text-[10px] opacity-50 font-normal">KM</Text></Text>
-              </View>
-           </View>
+        <View className="px-6 gap-3">
+          <Text className="text-primary text-sm font-black tracking-widest">RECENT_LOGS / {logs.length}</Text>
+          {error && <Text className="text-acid-pink">Could not access local history.</Text>}
+          {!logs.length && !error && <Text className="text-white/70">Your saved sessions will appear here.</Text>}
+          {logs.map(log => <NeonCard key={log.id}>
+            <View className="flex-row justify-between items-center">
+              <Text className="font-bold text-white text-lg">{workouts[log.workout].title}</Text>
+              <Text className="font-mono text-primary">{clock(log.seconds)}</Text>
+            </View>
+            <Text className="text-white/60 mt-2">{new Date(log.id).toLocaleString()}</Text>
+          </NeonCard>)}
+          {!!logs.length && <Pressable accessibilityRole="button" className="py-3" onPress={async () => {
+            if (!confirm) return setConfirm(true);
+            try { await clearHistory(); setLogs([]); setError(false); }
+            catch { setError(true); }
+            finally { setConfirm(false); }
+          }}><Text className="text-white/70">{confirm ? 'Confirm: delete all saved sessions' : 'Clear local history'}</Text></Pressable>}
+          {confirm && <Pressable accessibilityRole="button" onPress={() => setConfirm(false)}><Text className="text-primary">Cancel</Text></Pressable>}
         </View>
       </ScrollView>
     </View>

@@ -8,7 +8,7 @@ interface ProgressBarProps {
 }
 
 export function ProgressBar({ progress, color = 'bg-primary', height = 'h-3' }: ProgressBarProps) {
-  const widthPercent = `${Math.min(Math.max(progress, 0), 1) * 100}%`;
+  const widthPercent: `${number}%` = `${Math.min(Math.max(progress, 0), 1) * 100}%`;
 
   return (
     <View className={`${height} w-full bg-chrome-dark rounded-full overflow-hidden p-[2px] border border-white/5`}>
