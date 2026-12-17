@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockTime, parsePlan, samplePlan, timeline } from '../utils/intervals.ts';
+import { clockTime, duration, parsePlan, samplePlan, timeline } from '../utils/intervals.ts';
 test('clock excludes pauses and handles backwards timestamps', () => {
   assert.equal(clockTime(1700, null, 9134), 1700);
   assert.equal(clockTime(1700, 9000, 9134), 1834);
@@ -24,4 +24,9 @@ test('rejects decimals, missing fields, excessive values and malformed records',
     assert.equal(parsePlan(bad), null);
   }
   assert.deepEqual(parsePlan({rounds:'3',work:'3',rest:'2'}), samplePlan);
+});
+
+test('long plans preserve hours and short countdowns stay compact', () => {
+  assert.equal(duration(13), '00:13');
+  assert.equal(duration(4325), '01:12:05');
 });

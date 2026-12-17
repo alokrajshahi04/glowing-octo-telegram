@@ -37,3 +37,11 @@ export function timeline(plan: IntervalPlan, rawElapsed: number) {
 export function clockTime(accumulated: number, started: number | null, now: number) {
   return accumulated + (started !== null ? Math.max(0, now - started) : 0)
 }
+
+export function duration(seconds: number) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const rest = seconds % 60;
+  return (hours > 0 ? [hours, minutes, rest] : [minutes, rest])
+    .map(value => String(value).padStart(2, '0')).join(':');
+}

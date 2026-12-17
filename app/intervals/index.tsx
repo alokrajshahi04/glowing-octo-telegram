@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { clock } from '@/utils/history';
-import { clockTime, defaultPlan, parsePlan, ranges, samplePlan, timeline, type IntervalPlan } from '@/utils/intervals';
+import { clockTime, defaultPlan, duration, parsePlan, ranges, samplePlan, timeline, type IntervalPlan } from '@/utils/intervals';
 
 const fields = [
   ['rounds', 'Rounds'],
@@ -11,7 +11,7 @@ const fields = [
 ] as const;
 const color = { background: '#081319', panel: '#111f29', edge: '#344d5d', dim: '#b5c8d1', ink: '#f1faff', work: '#78f3a1', rest: '#93dfff' };
 const planInput = (plan: IntervalPlan) => ({ rounds: String(plan.rounds), work: String(plan.work), rest: String(plan.rest) });
-const period = (seconds: number) => clock(seconds).slice(3);
+
 
 export default function Intervals() {
   const router = useRouter();
@@ -82,12 +82,12 @@ export default function Intervals() {
             <Text style={style.primaryText}>Start intervals</Text>
           </Pressable>
         </View>
-        {parsed && <Text style={style.dim}>Total {period(parsed.rounds * parsed.work + (parsed.rounds - 1) * parsed.rest)} · {period(parsed.rounds * parsed.work)} active time planned. No rest after the final round.</Text>}
+        {parsed && <Text style={style.dim}>Total {duration(parsed.rounds * parsed.work + (parsed.rounds - 1) * parsed.rest)} · {duration(parsed.rounds * parsed.work)} active time planned. No rest after the final round.</Text>}
       </View> : step && <View style={[style.panel, {borderColor: state}]}>
         <Text accessibilityLiveRegion="polite" style={{...style.eyebrow, color: state}}>
-          {step.complete ? 'Session complete' : start === null ? 'Paused' : step.phase === 'work' ? 'Work interval' : 'Rest interval'}
+          {step.complete ? 'Session complete' : (start === null ? 'Paused · ' : '') + (step.phase === 'work' ? 'Work interval' : 'Rest interval')}
         </Text>
-        <Text style={style.counter}>{period(step.remaining)}</Text>
+        <Text style={style.counter}>{duration(step.remaining)}</Text>
         <View style={style.track}>
           <View style={[style.fill, {width: (step.progress*100) + '%' as `${number}%`, backgroundColor: state}]} />
         </View>
