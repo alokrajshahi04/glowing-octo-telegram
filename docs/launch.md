@@ -11,3 +11,7 @@
 **Validation:** Have three people set up a routine they already know, then tell you whether they can pause between rounds and understand the recap without a tutorial. Measure completion and ask if they use it again. Treat monetization as unproven.
 
 **Before a broader launch:** Confirm the scope of historical tracked logs and asset rights, then share either a reviewed browser build or the code. Do not claim Android/iOS, paid demand, or hosted availability.
+
+## Workout checkpoint
+
+On the browser build an unfinished interval writes completed elapsed time to the current tab's session storage. Reload to recover it **paused** so time away is never counted. Resume, discard or finish it explicitly. A saved session uses the normal local history, separately from the temporary checkpoint. Do not count closing the tab, other devices, or native Expo targets as tested recovery. Use `npx expo export --platform web` then `python tests/interval-recovery.py` with Playwright/Chromium for the local static-web check. The full `dist/` is not cleared for public Pages upload pending the tracked-log and media review.

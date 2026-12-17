@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { clock } from '@/utils/history';
-import { clockTime, defaultPlan, duration, parsePlan, ranges, samplePlan, timeline, type IntervalPlan } from '@/utils/intervals';
+import { clockTime, defaultPlan, duration, INTERVAL_CHECKPOINT_KEY, parsePlan, readCheckpoint, ranges, samplePlan, timeline, type IntervalPlan } from '@/utils/intervals';
 
 const fields = [
   ['rounds', 'Rounds'],
@@ -21,6 +21,10 @@ export default function Intervals() {
   const [start, setStart] = useState<number | null>(null);
   const [now, setNow] = useState(0);
   const [sample, setSample] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const [canRecover, setCanRecover] = useState(false);
+  const [checkedStorage, setCheckedStorage] = useState(false);
+  const lastCheckpoint = useRef('');
   const parsed = parsePlan(input);
   const step = plan ? timeline(plan, clockTime(accumulated, start, now)) : null;
 
@@ -30,7 +34,57 @@ export default function Intervals() {
     return () => clearInterval(timer);
   }, [start, step?.complete]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    try {
+      const raw = window.sessionStorage.getItem(INTERVAL_CHECKPOINT_KEY);
+      const recovered = readCheckpoint(raw);
+      if (raw && !recovered) window.sessionStorage.removeItem(INTERVAL_CHECKPOINT_KEY);
+      if (recovered) {
+        setInput(planInput(recovered.plan));
+        setPlan(recovered.plan);
+        setAccumulated(recovered.elapsed);
+        setRestored(true);
+      }
+      setCanRecover(true);
+    } catch { setCanRecover(false); }
+    finally { setCheckedStorage(true); }
+  }, []);
+
+  function clearCheckpoint() {
+    lastCheckpoint.current = '';
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    try { window.sessionStorage.removeItem(INTERVAL_CHECKPOINT_KEY); }
+    catch { setCanRecover(false); }
+  }
+
+  function writeCheckpoint(next: IntervalPlan, elapsed: number) {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const snapshot = JSON.stringify({ version: 1, plan: next, elapsed });
+    if (lastCheckpoint.current === snapshot) return;
+    try {
+      window.sessionStorage.setItem(INTERVAL_CHECKPOINT_KEY, snapshot);
+      lastCheckpoint.current = snapshot;
+      setCanRecover(true);
+    } catch { setCanRecover(false); }
+  }
+
+  const checkpointSeconds = plan ? Math.floor(clockTime(accumulated, start, now) / 1000) : 0;
+  useEffect(() => {
+    if (plan && checkedStorage) writeCheckpoint(plan, checkpointSeconds * 1000);
+  }, [plan, checkedStorage, checkpointSeconds]);
+
+  useEffect(() => {
+    if (!plan || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    // Save precise elapsed time before a reload, not the old absolute start.
+    const freeze = () => writeCheckpoint(plan, clockTime(accumulated, start, Date.now()));
+    window.addEventListener('pagehide', freeze);
+    return () => window.removeEventListener('pagehide', freeze);
+  }, [plan, accumulated, start]);
+
   function begin(next: IntervalPlan) {
+    setRestored(false);
+    writeCheckpoint(next, 0);
     const time = Date.now();
     setPlan(next); setAccumulated(0); setNow(time); setStart(time);
   }
@@ -39,28 +93,33 @@ export default function Intervals() {
     if (start !== null) {
       setAccumulated(clockTime(accumulated, start, time));
       setStart(null);
-    } else setStart(time);
+    } else { setRestored(false); setStart(time); }
     setNow(time);
   }
   function stop() {
     if (!plan) return;
     const result = timeline(plan, clockTime(accumulated, start, Date.now()));
     setStart(null);
+    setPlan(null);
+    clearCheckpoint();
     router.replace({ pathname: '/summary', params: {
       plan: 'intervals', seconds: Math.floor(result.activeMs / 1000), id: Date.now(),
     } });
   }
   function reset() {
-    setPlan(null); setAccumulated(0); setStart(null);
+    setPlan(null); setAccumulated(0); setStart(null); setRestored(false); clearCheckpoint();
   }
   const state = step?.phase === 'rest' ? color.rest : color.work;
 
   return <ScrollView style={style.screen} contentContainerStyle={style.scroll}>
     <View style={style.wrap}>
-      <Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={style.back}><Text style={style.dim}>‹ Back to CyberFit</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={() => {
+        if (plan) writeCheckpoint(plan, clockTime(accumulated, start, Date.now()));
+        router.replace('/');
+      }} style={style.back}><Text style={style.dim}>‹ Back to CyberFit</Text></Pressable>
       <Text style={style.eyebrow}>CYBERFIT / INTERVAL DECK</Text>
       <Text style={style.title}>Work. Rest. Repeat.</Text>
-      <Text style={style.dim}>Set the rhythm, then leave the counting to the timer. Minutes spent resting or paused stay out of your active log.</Text>
+      <Text style={style.dim}>Build a work/rest session you can finish without watching the clock. Rest and pauses do not count toward active time.</Text>
 
       {!plan ? <View style={style.panel}>
         <Text style={style.heading}>Plan your rounds</Text>
@@ -82,12 +141,14 @@ export default function Intervals() {
             <Text style={style.primaryText}>Start intervals</Text>
           </Pressable>
         </View>
+        {!parsed && <Text accessibilityLiveRegion="polite" style={style.dim}>Use whole seconds within the ranges above to start.</Text>}
         {parsed && <Text style={style.dim}>Total {duration(parsed.rounds * parsed.work + (parsed.rounds - 1) * parsed.rest)} · {duration(parsed.rounds * parsed.work)} active time planned. No rest after the final round.</Text>}
       </View> : step && <View style={[style.panel, {borderColor: state}]}>
         <Text accessibilityLiveRegion="polite" style={{...style.eyebrow, color: state}}>
           {step.complete ? 'Session complete' : (start === null ? 'Paused · ' : '') + (step.phase === 'work' ? 'Work interval' : 'Rest interval')}
         </Text>
         <Text style={style.counter}>{duration(step.remaining)}</Text>
+        {restored && <Text accessibilityLiveRegion="polite" style={style.recovered}>Restored from this tab. Time away was not counted. Resume when you’re ready.</Text>}
         <View style={style.track}>
           <View style={[style.fill, {width: (step.progress*100) + '%' as `${number}%`, backgroundColor: state}]} />
         </View>
@@ -98,7 +159,9 @@ export default function Intervals() {
         </View>
         <Pressable accessibilityRole="button" style={style.back} onPress={reset}><Text style={style.dim}>Discard and reset</Text></Pressable>
       </View>}
-      <Text style={style.dim}>No account, wearable, pulse, calorie estimate, or coaching. Closing or reloading ends an unsaved timer.</Text>
+      <Text style={style.dim}>No account, sensors, calorie estimates or coaching. {canRecover
+        ? 'Refresh this tab to reopen the timer paused. Closing the tab clears the checkpoint. Session history is separate.'
+        : 'This timer is temporary. Leaving or reloading can end it without saving.'}</Text>
     </View>
   </ScrollView>;
 }
@@ -109,6 +172,7 @@ const style = StyleSheet.create({
   wrap: { width: '100%', maxWidth: 610, gap: 12 },
   back: { minHeight: 42, justifyContent: 'center', alignSelf: 'flex-start' },
   eyebrow: { color: color.work, fontSize: 12, fontWeight: '800', letterSpacing: 2.2 },
+  recovered: { color: color.ink, backgroundColor: '#233c41', padding: 12, borderRadius: 10, lineHeight: 20 },
   title: { color: color.ink, fontSize: 43, fontWeight: '900', letterSpacing: -2, lineHeight: 46 },
   dim: { color: color.dim, fontSize: 14, lineHeight: 20 },
   panel: { backgroundColor: color.panel, borderWidth: 1, borderColor: color.edge, borderRadius: 22, gap: 15, padding: 17 },

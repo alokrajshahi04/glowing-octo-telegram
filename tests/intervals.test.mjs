@@ -1,3 +1,4 @@
+import { readCheckpoint } from "../utils/intervals.ts";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clockTime, duration, parsePlan, samplePlan, timeline } from '../utils/intervals.ts';
@@ -29,4 +30,14 @@ test('rejects decimals, missing fields, excessive values and malformed records',
 test('long plans preserve hours and short countdowns stay compact', () => {
   assert.equal(duration(13), '00:13');
   assert.equal(duration(4325), '01:12:05');
+});
+
+test("recovery uses only bounded elapsed time and rejects corrupt or impossible data", () => {
+  const plan = {rounds: 3, work: 3, rest: 2};
+  const v = elapsed => JSON.stringify({ version: 1, plan, elapsed });
+  assert.deepEqual(readCheckpoint(v(4100)), {plan, elapsed: 4100});
+  assert.deepEqual(readCheckpoint(v(999999)), {plan, elapsed: 13000});
+  assert.equal(readCheckpoint(v(-1)), null);
+  assert.equal(readCheckpoint("{not json:"), null);
+  assert.equal(readCheckpoint(JSON.stringify({ version: 1, plan: {rounds: 120, work: 10, rest: 2}, elapsed: 0 })), null);
 });

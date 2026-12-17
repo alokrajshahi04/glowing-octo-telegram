@@ -45,3 +45,21 @@ export function duration(seconds: number) {
   return (hours > 0 ? [hours, minutes, rest] : [minutes, rest])
     .map(value => String(value).padStart(2, '0')).join(':');
 }
+
+export const INTERVAL_CHECKPOINT_KEY = 'cyberfit:interval-checkpoint:v1'
+
+/** Persist only completed elapsed time, not an absolute start time. A reopened
+ * timer always stays paused so time away never gets booked as a workout. */
+export function readCheckpoint(raw: string | null) {
+  if (!raw) return null
+  try {
+    const data = JSON.parse(raw)
+    if (!data || data.version !== 1 || !data.plan) return null
+    const plan = parsePlan({
+      rounds: String(data.plan.rounds), work: String(data.plan.work), rest: String(data.plan.rest),
+    })
+    if (!plan || !Number.isFinite(data.elapsed) || data.elapsed < 0) return null
+    const total = (plan.rounds * plan.work + (plan.rounds - 1) * plan.rest) * 1000
+    return { plan, elapsed: Math.min(data.elapsed, total) }
+  } catch { return null }
+}
