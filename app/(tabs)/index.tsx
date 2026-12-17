@@ -68,6 +68,16 @@ export default function Dashboard() {
            </Link>
         </View>
 
+        <View className="px-6 pb-5">
+          <Link href={('/intervals' as never)} asChild>
+            <Pressable accessibilityRole="button" className="bg-chrome-dark border border-primary/50 rounded-xl p-4">
+              <Text className="text-primary text-xs tracking-widest font-bold">CUSTOM TIMER / WORK + REST</Text>
+              <Text className="text-white text-lg font-bold mt-1">Open Interval Deck</Text>
+              <Text className="text-white/75 mt-1">Set rounds, work and rest. Save active time only.</Text>
+            </Pressable>
+          </Link>
+        </View>
+
         <View className="px-6 gap-3">
           <Text className="text-primary text-sm font-black tracking-widest">RECENT_LOGS / {logs.length}</Text>
           {error && <Text className="text-acid-pink">Could not access local history.</Text>}

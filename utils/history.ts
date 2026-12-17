@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const workouts = {
+  intervals: { title: 'Interval session', minutes: 0 },
   free: { title: 'Free session', minutes: 0 },
   strength: { title: 'Hyper Pump', minutes: 60 },
   cardio: { title: 'Cyber-Cardio', minutes: 45 },
